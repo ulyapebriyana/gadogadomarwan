@@ -1,0 +1,92 @@
+/* page CSS: only what the kit has no class for (the dealt compositions and the menu rows' notes) */
+
+.rows .rows__name small { display: block; font-weight: 400; color: var(--muted); font-size: var(--t-body, 16px); }
+.menu-group .t-label { margin-bottom: 12px; }
+.hours dd { white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* the head row: the h2 on the left line, its line and link from the split line */
+.head-row { max-width: none; width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; align-items: baseline; }
+.head-row > p { margin: 0; }
+
+/* offer: tall-small on the right half, tops level with the group labels */
+.menu-photos { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; align-items: start; }
+.menu-photo { display: block; overflow: hidden; }
+.menu-photo img { display: block; width: 100%; height: auto; object-fit: cover; transition: transform 600ms cubic-bezier(.2, .7, .2, 1); }
+.menu-photo:hover img, .menu-photo:focus-visible img { transform: scale(1.03); }
+.menu-photo--tall img { aspect-ratio: 4 / 5; }
+.menu-photo--small img { aspect-ratio: 1 / 1; }
+
+/* the name set wide in the close, inside the .wrap */
+.close__word { font-size: min(10.5vw, 148px); line-height: 1.15; overflow: visible; }
+
+@media (max-width: 1023px) {
+  .menu-grid > .menu-group { grid-column: span 6; }
+  .menu-grid > .menu-photos { grid-column: 1 / -1; }
+}
+@media (max-width: 639px) {
+  .head-row { grid-template-columns: minmax(0, 1fr); row-gap: 8px; }
+  .menu-grid > * { grid-column: 1 / -1 !important; }
+  .menu-photos { grid-template-columns: minmax(0, 1fr); }
+  .menu-photo--small { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-photo img { transition: none; }
+}
+
+/* ---------- ordering: the menu rows' add buttons, the cart button and the cart dialog ---------- */
+.rows--order > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; row-gap: 0; align-items: center; }
+.rows--order .rows__note { color: var(--muted); font-size: var(--t-body, 16px); line-height: 1.4; }
+.rows--order .rows__add { justify-self: end; }
+.rows--order .btn--add { min-height: 44px; padding-block: 0; }
+.btn--add { min-height: 44px; padding-inline: 18px; }
+
+.qty { display: inline-flex; align-items: center; border: 1px solid var(--line, #d8cdb9); background: var(--p-bg); }
+.qty__btn { width: 44px; height: 44px; border: 0; background: none; font: 500 20px/1 var(--font-text); color: var(--p-ink); cursor: pointer; }
+.qty__btn:hover { background: var(--p-surface); }
+.qty__btn:active { transform: translateY(1px); }
+.qty__n { min-width: 28px; text-align: center; font-variant-numeric: tabular-nums; font-weight: 500; }
+
+.nav__cart { display: inline-flex; align-items: center; gap: 8px; background: none; border: 0; cursor: pointer; font: inherit; color: inherit; min-height: 44px; }
+.cart-badge { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; background: var(--p-accent); color: var(--p-accent-ink); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.cart { margin: 0 0 0 auto; width: min(480px, 100vw); max-width: 100vw; height: 100dvh; max-height: 100dvh; padding: 0; border: 0; background: var(--p-bg); color: var(--p-ink); }
+.cart::backdrop { background: rgb(43 36 30 / .45); }
+.cart[open] { animation: cart-in 260ms cubic-bezier(.2, .7, .2, 1); }
+@keyframes cart-in { from { transform: translateX(32px); opacity: 0; } }
+.cart__panel { display: flex; flex-direction: column; height: 100%; }
+.cart__head { display: flex; justify-content: space-between; align-items: center; padding: 20px 24px; border-bottom: 1px solid var(--line, #d8cdb9); }
+.cart__head h2 { font-size: 28px; margin: 0; }
+.cart__close { width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; color: inherit; cursor: pointer; }
+.cart__close:hover { background: var(--p-surface); }
+.cart__body { padding: 24px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 20px; }
+.cart__lines { list-style: none; margin: 0; padding: 0; }
+.cart__lines > li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line, #d8cdb9); }
+.cart__lines > li:has(> :nth-child(2):last-child) { grid-template-columns: minmax(0, 1fr) auto; }
+.cart__item small { display: block; color: var(--muted); font-size: 14px; }
+.cart__sum { min-width: 88px; text-align: right; font-variant-numeric: tabular-nums; }
+.cart__total { display: flex; justify-content: space-between; font: 500 20px/1.3 var(--font-text); margin: 0; font-variant-numeric: tabular-nums; }
+.cart__code strong { font-size: 22px; letter-spacing: .04em; }
+.cart .field { display: flex; flex-direction: column; gap: 6px; }
+.cart .field input[type="text"], .cart .field input[type="tel"], .cart .field textarea {
+  font: inherit; padding: 12px 14px; min-height: 48px; border: 1px solid var(--line, #cfc3ad); background: #fff; color: var(--p-ink);
+}
+.cart .field textarea { resize: vertical; }
+.cart .field input:focus-visible, .cart .field textarea:focus-visible { outline: 2px solid var(--p-accent); outline-offset: 1px; }
+.cart .choice { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px 24px; }
+.cart .choice legend { font-weight: 500; margin-bottom: 6px; width: 100%; }
+.cart .choice label { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+.cart .choice input { width: 20px; height: 20px; accent-color: var(--p-accent); }
+.cart .field__error { color: #a3261b; font-size: 14px; margin: 0; }
+.cart .form__status:empty { display: none; }
+.cart .form__status { color: #a3261b; margin: 0; }
+.btn--wide { width: 100%; justify-content: center; }
+.btn[disabled] { opacity: .6; cursor: progress; }
+@media (max-width: 639px) {
+  .cart { width: 100vw; }
+}
+@media (prefers-reduced-motion: reduce) { .cart[open] { animation: none; } }
+/* the phone menu: ten rows with their add buttons fit two screens when the rows sit closer */
+@media (max-width: 639px) {
+  .rows--order > li { padding-block: 6px; }
+  .menu-group + .menu-group { margin-top: -8px; }
+}

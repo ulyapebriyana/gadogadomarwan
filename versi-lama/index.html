@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gado-gado &amp; Ketupat Marwan — Rasa Betawi, Diulek Setiap Pagi</title>
+<meta name="description" content="Gado-gado, ketoprak, dan soto betawi dengan bumbu kacang yang diulek setiap pagi. Makan di tempat atau pesan via WhatsApp.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<!--
+  ================= DATA YANG PERLU DIGANTI =================
+  Cari dan ganti teks berikut di file ini:
+  - 6281200000000          → nomor WhatsApp asli (format 62…)
+  - Jl. Contoh No. 12      → alamat asli warung
+  - Jam buka               → bagian "Lokasi & Jam Buka"
+  - Harga menu             → bagian "Menu"
+  - Tautan GoFood/GrabFood/Instagram → bagian footer
+  ============================================================
+-->
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Restaurant",
+  "name": "Gado-gado & Ketupat Marwan",
+  "servesCuisine": ["Betawi", "Indonesian"],
+  "priceRange": "Rp15.000 – Rp35.000",
+  "telephone": "+6281200000000",
+  "address": {"@type": "PostalAddress", "streetAddress": "Jl. Contoh No. 12", "addressLocality": "Jakarta", "addressCountry": "ID"},
+  "openingHours": "Mo-Sa 07:00-15:00"
+}
+</script>
+
+<style>
+  :root{
+    --santan:#F7F1E5;
+    --santan-2:#EFE5D1;
+    --kecap:#2B1D14;
+    --kecap-2:#4A3527;
+    --cabai:#9E2B25;
+    --cabai-2:#82221D;
+    --kunyit:#D9A441;
+    --daun:#4F6B3A;
+    --muted:#6E5A4A;
+    --line:#DCCDB3;
+    --r:12px;
+    --serif:"Fraunces", Georgia, serif;
+    --sans:"Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:var(--sans);background:var(--santan);color:var(--kecap);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+  img,svg{display:block;max-width:100%}
+  a{color:inherit}
+  .wrap{width:min(1120px,100% - 48px);margin-inline:auto}
+  h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.1;letter-spacing:-.01em}
+  .eyebrow{font-size:13px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--cabai)}
+  section{padding:96px 0}
+
+  /* Tombol */
+  .btn{display:inline-flex;align-items:center;gap:10px;font:600 16px/1 var(--sans);padding:16px 24px;border-radius:var(--r);text-decoration:none;transition:background .2s,transform .2s,border-color .2s}
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{background:var(--cabai);color:#fff}
+  .btn-primary:hover{background:var(--cabai-2)}
+  .btn-ghost{border:1.5px solid currentColor;color:inherit}
+  .btn-ghost:hover{background:rgba(255,255,255,.08)}
+  .btn svg{width:20px;height:20px}
+
+  /* Ornamen gigi balang */
+  .balang{height:18px;background:
+    linear-gradient(135deg,var(--kunyit) 25%,transparent 25%) 0 0/18px 18px,
+    linear-gradient(225deg,var(--kunyit) 25%,transparent 25%) 0 0/18px 18px;opacity:.9}
+
+  /* Header */
+  header{position:sticky;top:0;z-index:20;background:rgba(43,29,20,.96);backdrop-filter:blur(8px);color:var(--santan)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:68px}
+  .logo{font-family:var(--serif);font-size:20px;font-weight:700;text-decoration:none;display:flex;align-items:center;gap:10px}
+  .logo span{color:var(--kunyit)}
+  .logo-mark{width:34px;height:34px}
+  .nav ul{display:flex;gap:32px;list-style:none;font-size:15px;font-weight:500}
+  .nav ul a{text-decoration:none;opacity:.85}
+  .nav ul a:hover{opacity:1;color:var(--kunyit)}
+  .nav .btn{padding:11px 18px;font-size:14px}
+
+  /* Hero */
+  .hero{background:var(--kecap);color:var(--santan);padding:72px 0 104px;overflow:hidden;position:relative}
+  .hero::before{content:"";position:absolute;inset:0;background:radial-gradient(600px 400px at 78% 45%,rgba(217,164,65,.18),transparent 70%)}
+  .hero-grid{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:48px;align-items:center}
+  .hero .eyebrow{color:var(--kunyit)}
+  .hero h1{font-size:clamp(44px,6.4vw,80px);margin:18px 0 24px}
+  .hero h1 em{font-style:italic;color:var(--kunyit);font-weight:400}
+  .hero p.lead{font-size:19px;max-width:470px;color:#E6D9C3}
+  .hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:36px}
+  .hero-facts{display:flex;gap:36px;margin-top:48px;padding-top:28px;border-top:1px solid rgba(247,241,229,.15)}
+  .hero-facts strong{display:block;font-family:var(--serif);font-size:28px;color:var(--santan)}
+  .hero-facts span{font-size:14px;color:#BFAE95}
+  .hero-plate{position:relative;aspect-ratio:1;max-width:500px;margin-left:auto;width:100%}
+  .hero-plate svg{width:100%;height:100%;filter:drop-shadow(0 30px 40px rgba(0,0,0,.45));animation:spin 90s linear infinite}
+  .hero-tag{position:absolute;background:var(--santan);color:var(--kecap);padding:10px 16px;border-radius:999px;font-size:14px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+  .hero-tag.t1{top:10%;left:-4%}
+  .hero-tag.t2{bottom:12%;right:-2%}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.hero-plate svg{animation:none}}
+
+  /* Signature */
+  .sec-head{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:48px}
+  .sec-head h2{font-size:clamp(34px,4.4vw,52px);margin-top:12px;max-width:620px}
+  .sec-head p{max-width:360px;color:var(--muted)}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;transition:transform .3s,box-shadow .3s}
+  .card:hover{transform:translateY(-4px);box-shadow:0 20px 40px -20px rgba(43,29,20,.35)}
+  .card-art{background:var(--santan-2);padding:32px;display:grid;place-items:center}
+  .card-art svg{width:78%;max-width:240px;transition:transform .6s}
+  .card:hover .card-art svg{transform:rotate(18deg)}
+  .card-body{padding:24px 24px 28px;display:flex;flex-direction:column;flex:1}
+  .card-body h3{font-size:28px}
+  .card-body p{color:var(--muted);margin:10px 0 20px;font-size:16px}
+  .card-foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;padding-top:16px;border-top:1px dashed var(--line)}
+  .price{font-family:var(--serif);font-size:22px;font-weight:600}
+  .tag{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:6px 10px;border-radius:999px;background:#F3E3C4;color:#7A5413}
+  .tag.green{background:#E1EAD5;color:var(--daun)}
+
+  /* Cerita */
+  .story{background:var(--santan-2)}
+  .story-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px;align-items:center}
+  .story-photo{position:relative}
+  .story-photo img{width:100%;height:auto;aspect-ratio:4/3.4;object-fit:cover;object-position:62% 30%;border-radius:var(--r);filter:saturate(.92) sepia(.08)}
+  .story-photo::after{content:"";position:absolute;inset:16px -16px -16px 16px;border:1.5px solid var(--cabai);border-radius:var(--r);z-index:-1}
+  .story-photo{isolation:isolate}
+  .story-photo figcaption{margin-top:28px;font-size:14px;color:var(--muted)}
+  .story h2{font-size:clamp(34px,4.2vw,48px);margin:12px 0 24px}
+  .story p{margin-bottom:18px;color:var(--kecap-2)}
+  .quote{font-family:var(--serif);font-style:italic;font-size:24px;line-height:1.35;border-left:3px solid var(--kunyit);padding-left:20px;margin:28px 0;color:var(--kecap)}
+  .pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:32px}
+  .pillars div{background:var(--santan);border-radius:var(--r);padding:16px}
+  .pillars strong{display:block;font-size:15px}
+  .pillars span{font-size:14px;color:var(--muted)}
+
+  /* Menu lengkap */
+  .menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 64px}
+  .menu-group h3{font-size:24px;margin-bottom:8px;padding-bottom:12px;border-bottom:2px solid var(--kecap)}
+  .menu-item{display:flex;align-items:baseline;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+  .menu-item .name{font-weight:600}
+  .menu-item small{display:block;color:var(--muted);font-size:14px;font-weight:400}
+  .menu-item .dots{flex:1;border-bottom:1px dotted #BFAE95;transform:translateY(-5px)}
+  .menu-item .p{font-family:var(--serif);font-weight:600;white-space:nowrap}
+  .chili{color:var(--cabai);font-size:13px;margin-left:4px}
+  .menu-note{margin-top:32px;font-size:14px;color:var(--muted)}
+
+  /* Ulasan */
+  .reviews{background:var(--kecap);color:var(--santan)}
+  .reviews .eyebrow{color:var(--kunyit)}
+  .reviews .sec-head p{color:#BFAE95}
+  .rev-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+  .rev{border:1px solid rgba(247,241,229,.15);border-radius:var(--r);padding:28px}
+  .stars{color:var(--kunyit);letter-spacing:3px;font-size:15px}
+  .rev p{font-family:var(--serif);font-size:20px;line-height:1.4;margin:16px 0 20px}
+  .rev span{font-size:14px;color:#BFAE95}
+
+  /* Lokasi */
+  .loc-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:48px;align-items:stretch}
+  .loc-info h2{font-size:clamp(34px,4.2vw,48px);margin:12px 0 28px}
+  .loc-row{display:flex;gap:16px;padding:18px 0;border-top:1px solid var(--line)}
+  .loc-row svg{width:22px;height:22px;flex:none;color:var(--cabai);margin-top:3px}
+  .loc-row strong{display:block}
+  .loc-row span{color:var(--muted);font-size:16px}
+  .hours{display:grid;grid-template-columns:auto auto;gap:4px 24px;font-size:16px;color:var(--muted)}
+  .map{border-radius:var(--r);overflow:hidden;border:1px solid var(--line);min-height:380px;background:var(--santan-2)}
+  .map iframe{width:100%;height:100%;min-height:380px;border:0;filter:sepia(.25) saturate(.85)}
+
+  /* CTA + footer */
+  .cta{background:var(--cabai);color:#fff;text-align:center;padding:80px 0}
+  .cta h2{font-size:clamp(32px,4.4vw,52px);margin-bottom:16px}
+  .cta p{opacity:.9;margin-bottom:32px}
+  .cta .btn-primary{background:var(--santan);color:var(--cabai)}
+  .cta .btn-primary:hover{background:#fff}
+  footer{background:var(--kecap);color:#BFAE95;padding:56px 0 32px;font-size:15px}
+  .foot-grid{display:flex;justify-content:space-between;gap:32px;flex-wrap:wrap;padding-bottom:32px;border-bottom:1px solid rgba(247,241,229,.12)}
+  footer .logo{color:var(--santan);margin-bottom:10px}
+  .foot-links{display:flex;gap:12px;flex-wrap:wrap}
+  .foot-links a{text-decoration:none;border:1px solid rgba(247,241,229,.2);padding:10px 16px;border-radius:999px;color:var(--santan);font-size:14px}
+  .foot-links a:hover{border-color:var(--kunyit);color:var(--kunyit)}
+  .copy{padding-top:24px;font-size:13px}
+
+  /* WA melayang (HP) */
+  .wa-float{display:none}
+
+  @media (max-width:900px){
+    section{padding:72px 0}
+    .nav ul{display:none}
+    .hero{padding:48px 0 80px}
+    .hero-grid,.story-grid,.loc-grid,.menu-grid{grid-template-columns:minmax(0,1fr)}
+    .hero-plate{max-width:280px;margin:0 auto}
+    .hero-tag.t1{left:0}.hero-tag.t2{right:0}
+    .hero-facts{gap:24px}
+    .cards,.rev-grid{grid-template-columns:1fr}
+    .sec-head{flex-direction:column;align-items:start}
+    .story-photo::after{inset:12px -10px -10px 12px}
+    .pillars{grid-template-columns:1fr}
+    .wa-float{display:flex;position:fixed;left:16px;right:16px;bottom:16px;z-index:30;justify-content:center;box-shadow:0 12px 30px rgba(0,0,0,.3)}
+    footer{padding-bottom:100px}
+  }
+  @media (max-width:420px){
+    .wrap{width:calc(100% - 32px)}
+    .nav .btn{display:none}
+    .hero-cta .btn{flex:1;justify-content:center}
+  }
+</style>
+</head>
+<body>
+
+<!-- Ikon & ilustrasi yang dipakai ulang -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-wa" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.2s1 2.6 1.1 2.7c.1.2 1.9 2.9 4.6 4 1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.4-.2Z"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M12 21s-7-6.2-7-11.5a7 7 0 1 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-car" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M5 16V11l2-5h10l2 5v5M3 16h18v2H3zM5 11h14"/><circle cx="7.5" cy="13.5" r=".8" fill="currentColor"/><circle cx="16.5" cy="13.5" r=".8" fill="currentColor"/></symbol>
+
+    <!-- Piring Gado-gado (tampak atas) -->
+    <symbol id="p-gado" viewBox="0 0 200 200">
+      <circle cx="100" cy="100" r="96" fill="#FBF7EE"/><circle cx="100" cy="100" r="96" fill="none" stroke="#E4D6BC" stroke-width="2"/>
+      <circle cx="100" cy="100" r="78" fill="#F3ECDD"/>
+      <path d="M40 92c10-22 30-30 46-26-6 14-22 30-46 26Z" fill="#6E9B45"/><path d="M58 140c-6-20 4-38 22-44 2 18-6 36-22 44Z" fill="#83AE55"/>
+      <path d="M150 70c-18-6-34 2-40 16 16 4 32-2 40-16Z" fill="#5E8A3B"/><path d="M152 132c-20 6-36-2-40-18 16-4 32 2 40 18Z" fill="#7BA84E"/>
+      <g stroke="#9CC46A" stroke-width="2.4" stroke-linecap="round"><path d="M70 60l10 14M78 56l6 16M128 140l-8-14M120 146l-4-16"/></g>
+      <rect x="84" y="70" width="18" height="18" rx="3" fill="#E1B05A" transform="rotate(-12 93 79)"/>
+      <rect x="104" y="112" width="18" height="18" rx="3" fill="#D9A441" transform="rotate(14 113 121)"/>
+      <rect x="70" y="106" width="20" height="14" rx="3" fill="#A8794A" transform="rotate(8 80 113)"/>
+      <ellipse cx="124" cy="88" rx="13" ry="10" fill="#fff"/><circle cx="124" cy="88" r="6" fill="#F0B429"/>
+      <ellipse cx="94" cy="134" rx="12" ry="9" fill="#fff"/><circle cx="94" cy="134" r="5.5" fill="#F0B429"/>
+      <circle cx="110" cy="66" r="7" fill="#EBD9A8"/><circle cx="62" cy="122" r="7" fill="#EBD9A8"/>
+      <path d="M62 100c6-14 20-18 30-12 8-10 24-10 32-2 12-4 24 6 20 18 8 8 0 20-12 18-4 10-20 12-28 4-10 8-26 4-28-6-12 0-20-12-14-20Z" fill="#9A6230" opacity=".88"/>
+      <path d="M70 104c10-8 20-2 28-6s18-8 28 0M80 120c8 4 18 2 26-4" stroke="#C08A4C" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".9"/>
+      <g fill="#E8C987"><circle cx="88" cy="100" r="2"/><circle cx="112" cy="94" r="2"/><circle cx="122" cy="112" r="2"/><circle cx="96" cy="116" r="2"/></g>
+      <g fill="#C24B2C"><circle cx="84" cy="110" r="1.6"/><circle cx="118" cy="104" r="1.6"/><circle cx="104" cy="106" r="1.6"/></g>
+      <path d="M150 162a20 20 0 0 1 30-30l-8 22Z" fill="#F1D9A5"/><path d="M14 66a22 22 0 0 1 36-30l-14 20Z" fill="#F1D9A5"/>
+    </symbol>
+
+    <!-- Piring Ketoprak -->
+    <symbol id="p-keto" viewBox="0 0 200 200">
+      <circle cx="100" cy="100" r="96" fill="#FBF7EE"/><circle cx="100" cy="100" r="96" fill="none" stroke="#E4D6BC" stroke-width="2"/>
+      <circle cx="100" cy="100" r="78" fill="#F3ECDD"/>
+      <g fill="none" stroke="#F6F1E4" stroke-width="2.4" stroke-linecap="round"><path d="M50 110c20-10 40 10 60 0s30-14 44-4"/><path d="M54 120c18-8 38 8 56 0s30-12 42-2"/><path d="M58 130c16-6 34 6 52 0s28-10 38-2"/></g>
+      <g fill="none" stroke="#E7DCC4" stroke-width="1.4"><path d="M52 115c20-10 40 10 60 0s30-14 44-4"/><path d="M56 125c18-8 38 8 56 0s30-12 42-2"/></g>
+      <g fill="#FFFDF6" stroke="#E2D7BE" stroke-width="1.5">
+        <rect x="62" y="58" width="22" height="22" rx="3" transform="rotate(10 73 69)"/><rect x="88" y="52" width="22" height="22" rx="3" transform="rotate(-8 99 63)"/>
+        <rect x="114" y="60" width="22" height="22" rx="3" transform="rotate(16 125 71)"/><rect x="76" y="82" width="22" height="22" rx="3" transform="rotate(-14 87 93)"/>
+        <rect x="104" y="84" width="22" height="22" rx="3" transform="rotate(6 115 95)"/>
+      </g>
+      <rect x="132" y="94" width="18" height="16" rx="3" fill="#E1B05A" transform="rotate(-10 141 102)"/><rect x="50" y="86" width="18" height="16" rx="3" fill="#D9A441" transform="rotate(12 59 94)"/>
+      <g stroke="#F4EED8" stroke-width="3" stroke-linecap="round"><path d="M70 144l8 6M84 146l6 8M100 148l2 8M114 146l-2 8M128 142l-6 8"/></g>
+      <path d="M60 76c20-16 60-20 84-2 6 14-2 30-20 34-20 4-30-6-46-2s-26-6-22-18 0-10 4-12Z" fill="#7A4A22" opacity=".82"/>
+      <path d="M78 80c16-6 30-4 44 2" stroke="#A06A35" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <g fill="#3E2A1C"><circle cx="90" cy="88" r="2"/><circle cx="112" cy="80" r="2"/><circle cx="126" cy="92" r="2"/></g>
+      <g fill="#6E9B45"><circle cx="96" cy="96" r="2"/><circle cx="104" cy="72" r="2"/><circle cx="84" cy="76" r="2"/></g>
+      <path d="M150 34a30 30 0 0 1 16 46l-30-10Z" fill="#F4E2B6"/><path d="M28 140a26 26 0 0 1 40 26l-26 0Z" fill="#F4E2B6"/>
+    </symbol>
+
+    <!-- Mangkuk Soto Betawi -->
+    <symbol id="p-soto" viewBox="0 0 200 200">
+      <circle cx="100" cy="100" r="96" fill="#F7EBD3"/><circle cx="100" cy="100" r="96" fill="none" stroke="#E0CDA6" stroke-width="2"/>
+      <circle cx="100" cy="100" r="84" fill="#FFFDF7"/><circle cx="100" cy="100" r="84" fill="none" stroke="#C9A86A" stroke-width="2" stroke-dasharray="4 6"/>
+      <circle cx="100" cy="100" r="72" fill="#EBC77E"/>
+      <circle cx="100" cy="100" r="72" fill="url(#brothGlow)"/>
+      <radialGradient id="brothGlow"><stop offset="0" stop-color="#F5DCA3"/><stop offset="1" stop-color="#E0B05E" stop-opacity=".2"/></radialGradient>
+      <g fill="#8A5530"><path d="M70 70l16-4 6 14-14 6Z"/><path d="M112 66l18 2 0 16-18 0Z"/><path d="M128 110l12 12-12 12-12-10Z"/><path d="M66 118l16 0 2 16-16 2Z"/></g>
+      <g fill="#A8683C"><rect x="94" y="124" width="14" height="12" rx="2"/><rect x="84" y="94" width="12" height="10" rx="2"/></g>
+      <g fill="#D8423A"><circle cx="110" cy="96" r="12"/><circle cx="80" cy="138" r="9"/></g>
+      <g fill="#F08A6F"><circle cx="110" cy="96" r="8"/><circle cx="80" cy="138" r="5.5"/></g>
+      <g fill="#E9C04F"><circle cx="106" cy="93" r="1.5"/><circle cx="114" cy="98" r="1.5"/><circle cx="108" cy="100" r="1.5"/></g>
+      <g fill="#5E8A3B"><circle cx="96" cy="78" r="2.2"/><circle cx="120" cy="124" r="2.2"/><circle cx="72" cy="100" r="2.2"/><circle cx="140" cy="88" r="2.2"/><circle cx="90" cy="114" r="2.2"/><circle cx="104" cy="144" r="2.2"/></g>
+      <g fill="#B8722F"><circle cx="86" cy="64" r="1.8"/><circle cx="126" cy="140" r="1.8"/><circle cx="62" cy="88" r="1.8"/><circle cx="138" cy="72" r="1.8"/></g>
+      <circle cx="150" cy="40" r="15" fill="#E9CE8C"/><circle cx="150" cy="40" r="15" fill="none" stroke="#D4B26A" stroke-width="1.5"/>
+      <circle cx="170" cy="62" r="12" fill="#EFD79D"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header>
+  <nav class="wrap nav" aria-label="Utama">
+    <a href="#" class="logo" aria-label="Gado-gado & Ketupat Marwan, ke atas">
+      <svg class="logo-mark" viewBox="0 0 40 40" aria-hidden="true"><rect x="8" y="8" width="24" height="24" rx="3" transform="rotate(45 20 20)" fill="none" stroke="#D9A441" stroke-width="2"/><path d="M20 9v22M9 20h22" stroke="#D9A441" stroke-width="1.4"/><circle cx="20" cy="20" r="3" fill="#9E2B25"/></svg>
+      <div>Ketupat <span>Marwan</span></div>
+    </a>
+    <ul>
+      <li><a href="#menu">Menu</a></li>
+      <li><a href="#cerita">Cerita Kami</a></li>
+      <li><a href="#ulasan">Ulasan</a></li>
+      <li><a href="#lokasi">Lokasi</a></li>
+    </ul>
+    <a class="btn btn-primary" href="https://wa.me/6281200000000?text=Halo%20Marwan%2C%20saya%20mau%20pesan" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>Pesan</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow">Gado-gado &amp; Ketupat Marwan</p>
+        <h1>Rasa Betawi,<br><em>diulek</em> setiap pagi.</h1>
+        <p class="lead">Bumbu kacang kami disangrai dan diulek di cobek setiap hari, tidak pakai blender dan tidak dibuat untuk besok. Ada gado-gado, ketoprak, dan soto betawi, semuanya dengan resep rumahan.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="https://wa.me/6281200000000?text=Halo%20Marwan%2C%20saya%20mau%20pesan" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>Pesan via WhatsApp</a>
+          <a class="btn btn-ghost" href="#menu">Lihat Menu</a>
+        </div>
+        <div class="hero-facts">
+          <div><strong>3</strong><span>Menu andalan</span></div>
+          <div><strong>07.00</strong><span>Buka setiap pagi</span></div>
+          <div><strong>4,8★</strong><span>Ulasan pelanggan</span></div>
+        </div>
+      </div>
+      <div class="hero-plate">
+        <svg viewBox="0 0 200 200" role="img" aria-label="Ilustrasi sepiring gado-gado dengan bumbu kacang"><use href="#p-gado"/></svg>
+        <div class="hero-tag t1">🥜 Bumbu diulek</div>
+        <div class="hero-tag t2">🌶️ Pedas sesuai selera</div>
+      </div>
+    </div>
+  </section>
+  <div class="balang" aria-hidden="true"></div>
+
+  <section id="menu">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <p class="eyebrow">Menu Andalan</p>
+          <h2>Tiga piring yang membuat pelanggan kembali.</h2>
+        </div>
+        <p>Semua dimasak hari itu juga. Tingkat pedas bisa diatur, dari tanpa cabai sampai cabai lima.</p>
+      </div>
+      <div class="cards">
+        <article class="card">
+          <div class="card-art"><svg viewBox="0 0 200 200" role="img" aria-label="Ilustrasi gado-gado"><use href="#p-gado"/></svg></div>
+          <div class="card-body">
+            <h3>Gado-gado</h3>
+            <p>Sayur rebus segar, kentang, tahu, tempe, dan telur, disiram bumbu kacang kental lalu ditaburi kerupuk dan emping.</p>
+            <div class="card-foot"><span class="price">Rp20.000</span><span class="tag green">Bisa vegetarian</span></div>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-art"><svg viewBox="0 0 200 200" role="img" aria-label="Ilustrasi ketoprak"><use href="#p-keto"/></svg></div>
+          <div class="card-body">
+            <h3>Ketoprak</h3>
+            <p>Ketupat, bihun, tahu goreng, dan tauge dengan bumbu kacang bawang putih, kecap manis, dan kerupuk renyah.</p>
+            <div class="card-foot"><span class="price">Rp18.000</span><span class="tag">Favorit</span></div>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-art"><svg viewBox="0 0 200 200" role="img" aria-label="Ilustrasi soto betawi"><use href="#p-soto"/></svg></div>
+          <div class="card-body">
+            <h3>Soto Betawi</h3>
+            <p>Kuah santan dan susu yang gurih, daging sapi empuk, tomat, daun bawang, dan emping. Paling pas dengan nasi hangat.</p>
+            <div class="card-foot"><span class="price">Rp32.000</span><span class="tag">Berkuah</span></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="story" id="cerita">
+    <div class="wrap story-grid">
+      <figure class="story-photo">
+        <img src="assets/owner.jpg" alt="Pemilik Gado-gado & Ketupat Marwan" width="1400" height="803" loading="lazy">
+        <figcaption>Wajah di balik Gado-gado &amp; Ketupat Marwan.</figcaption>
+      </figure>
+      <div>
+        <p class="eyebrow">Cerita Kami</p>
+        <h2>Dari dapur keluarga ke meja Anda.</h2>
+        <p>Gado-gado &amp; Ketupat Marwan berawal dari resep keluarga yang dijaga turun-temurun. Takaran kacangnya pas, gula merahnya pas, dan cabainya diulek dengan tangan sampai bumbunya menyatu.</p>
+        <blockquote class="quote">“Kalau bumbunya tidak diulek pagi itu juga, rasanya bukan rasa Marwan.”</blockquote>
+        <p>Sampai sekarang kami tetap belanja sayur ke pasar setiap subuh dan memasak dalam porsi kecil supaya semuanya selalu segar.</p>
+        <div class="pillars">
+          <div><strong>Belanja subuh</strong><span>Sayur dari pasar setiap hari</span></div>
+          <div><strong>Ulek tangan</strong><span>Bumbu kacang di cobek batu</span></div>
+          <div><strong>Tanpa MSG</strong><span>Gurih alami dari bahan asli</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="menu-lengkap">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <p class="eyebrow">Menu Lengkap</p>
+          <h2>Semua yang ada di etalase kami.</h2>
+        </div>
+      </div>
+      <div class="menu-grid">
+        <div class="menu-group">
+          <h3>Makanan</h3>
+          <div class="menu-item"><div class="name">Gado-gado <small>Lontong atau ketupat</small></div><span class="dots"></span><span class="p">20.000</span></div>
+          <div class="menu-item"><div class="name">Ketoprak <span class="chili">🌶</span><small>Dengan bihun dan tauge</small></div><span class="dots"></span><span class="p">18.000</span></div>
+          <div class="menu-item"><div class="name">Soto Betawi Daging <small>Kuah santan susu</small></div><span class="dots"></span><span class="p">32.000</span></div>
+          <div class="menu-item"><div class="name">Soto Betawi Campur <small>Daging dan babat</small></div><span class="dots"></span><span class="p">35.000</span></div>
+          <div class="menu-item"><div class="name">Ketupat Sayur <small>Labu siam, telur, dan kerupuk</small></div><span class="dots"></span><span class="p">17.000</span></div>
+        </div>
+        <div class="menu-group">
+          <h3>Tambahan &amp; Minuman</h3>
+          <div class="menu-item"><div class="name">Telur rebus</div><span class="dots"></span><span class="p">4.000</span></div>
+          <div class="menu-item"><div class="name">Emping / Kerupuk</div><span class="dots"></span><span class="p">3.000</span></div>
+          <div class="menu-item"><div class="name">Nasi putih</div><span class="dots"></span><span class="p">5.000</span></div>
+          <div class="menu-item"><div class="name">Es teh manis / tawar</div><span class="dots"></span><span class="p">5.000</span></div>
+          <div class="menu-item"><div class="name">Es jeruk</div><span class="dots"></span><span class="p">8.000</span></div>
+        </div>
+      </div>
+      <p class="menu-note">🌶 = pedas bawaan. Semua menu bisa dipesan tanpa cabai. Harga dalam Rupiah.</p>
+    </div>
+  </section>
+
+  <section class="reviews" id="ulasan">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <p class="eyebrow">Kata Pelanggan</p>
+          <h2>Pelanggan yang datang lagi minggu depannya.</h2>
+        </div>
+        <p>Diambil dari ulasan Google Maps.</p>
+      </div>
+      <div class="rev-grid">
+        <div class="rev"><div class="stars" aria-label="5 dari 5 bintang">★★★★★</div><p>“Bumbu kacangnya kental dan wangi, terasa sekali diulek sendiri. Gado-gado terenak yang pernah saya coba di daerah sini.”</p><span>Pelanggan Google Maps</span></div>
+        <div class="rev"><div class="stars" aria-label="5 dari 5 bintang">★★★★★</div><p>“Soto betawinya gurih tapi tidak enek, dagingnya empuk. Porsinya pas dan harganya bersahabat.”</p><span>Pelanggan Google Maps</span></div>
+        <div class="rev"><div class="stars" aria-label="5 dari 5 bintang">★★★★★</div><p>“Ketopraknya juara, bawang putihnya nendang. Penjualnya ramah dan pesanan WA cepat dilayani.”</p><span>Pelanggan Google Maps</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="lokasi">
+    <div class="wrap loc-grid">
+      <div class="loc-info">
+        <p class="eyebrow">Lokasi &amp; Jam Buka</p>
+        <h2>Mampir, kami tunggu.</h2>
+        <div class="loc-row"><svg><use href="#i-pin"/></svg><div><strong>Alamat</strong><span>Jl. Contoh No. 12, Jakarta</span></div></div>
+        <div class="loc-row"><svg><use href="#i-clock"/></svg><div><strong>Jam buka</strong>
+          <div class="hours"><span>Senin – Sabtu</span><span>07.00 – 15.00</span><span>Minggu</span><span>07.00 – 12.00</span></div></div></div>
+        <div class="loc-row"><svg><use href="#i-car"/></svg><div><strong>Parkir</strong><span>Tersedia parkir motor di depan warung</span></div></div>
+        <div class="hero-cta" style="margin-top:24px">
+          <a class="btn btn-primary" href="https://maps.google.com/?q=Gado-gado+Ketupat+Marwan" target="_blank" rel="noopener"><svg><use href="#i-pin"/></svg>Buka di Google Maps</a>
+        </div>
+      </div>
+      <div class="map">
+        <iframe title="Peta lokasi Gado-gado & Ketupat Marwan" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=Jakarta&z=13&output=embed"></iframe>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta">
+    <div class="wrap">
+      <h2>Lapar? Tinggal chat.</h2>
+      <p>Pesan lewat WhatsApp untuk diambil atau diantar ke sekitar warung.</p>
+      <a class="btn btn-primary" href="https://wa.me/6281200000000?text=Halo%20Marwan%2C%20saya%20mau%20pesan" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>Pesan via WhatsApp</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="logo">Gado-gado &amp; Ketupat <span>Marwan</span></div>
+        <p>Rasa Betawi, diulek setiap pagi.</p>
+      </div>
+      <div class="foot-links">
+        <a href="#" target="_blank" rel="noopener">GoFood</a>
+        <a href="#" target="_blank" rel="noopener">GrabFood</a>
+        <a href="#" target="_blank" rel="noopener">ShopeeFood</a>
+        <a href="#" target="_blank" rel="noopener">Instagram</a>
+      </div>
+    </div>
+    <p class="copy">© 2026 Gado-gado &amp; Ketupat Marwan</p>
+  </div>
+</footer>
+
+<a class="btn btn-primary wa-float" href="https://wa.me/6281200000000?text=Halo%20Marwan%2C%20saya%20mau%20pesan" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>Pesan via WhatsApp</a>
+
+</body>
+</html>

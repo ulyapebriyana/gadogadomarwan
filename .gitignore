@@ -1,0 +1,11 @@
+node_modules
+dist
+dist-ssr
+shots
+.taste-skill/
+.env
+.env.*
+!.env.example
+data/
+.claude/settings.local.json
+.DS_Store
