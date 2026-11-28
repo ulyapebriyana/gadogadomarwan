@@ -8,6 +8,8 @@ import { resolve } from 'node:path'
 
 if (existsSync('.env')) process.loadEnvFile('.env')
 const { db, tx } = await import('./db.js')
+const { makeVariants, removeUpload, UPLOAD_DIR } = await import('./images.js')
+const { loadRenderer } = await import('./render.js')
 
 const PORT = Number(process.env.PORT || 3001)
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || ''
@@ -55,15 +57,38 @@ function newCode() {
   }
 }
 
+const parse = (s) => { try { return s ? JSON.parse(s) : null } catch { return null } }
+// `files` is how the server finds an upload to delete; the page never needs it.
+const publicImage = (img) => (img ? { src: img.src, srcSet: img.srcSet, width: img.width, height: img.height } : null)
 const menuRow = (r) => ({
   id: r.id, category: r.category, name: r.name, note: r.note,
-  price: r.price, available: !!r.available, sort: r.sort,
+  price: r.price, available: !!r.available, sort: r.sort, image: publicImage(parse(r.image)),
 })
+
+// The page's own photos the owner can replace: slot -> the kind of crop it gets.
+const SITE_SLOTS = { hero: 'hero', owner: 'owner', 'chapter-1': 'chapter', 'chapter-2': 'chapter', 'chapter-3': 'chapter' }
+const siteImage = (slot) => parse(db.prepare('SELECT data FROM site_images WHERE slot = ?').get(slot)?.data)
+function siteImages() {
+  const all = Object.fromEntries(db.prepare('SELECT slot, data FROM site_images').all().map((r) => [r.slot, publicImage(parse(r.data))]))
+  return Object.fromEntries(Object.keys(SITE_SLOTS).map((k) => [k, all[k] || null]))
+}
+
+// What the website shows: the live menu and the replaced photos (null = the built-in photo).
+function siteData() {
+  const items = db.prepare('SELECT * FROM menu_items WHERE available = 1 ORDER BY category, sort, id').all()
+  return { menu: items.map(menuRow), images: siteImages() }
+}
+
+// The rendered home page, kept until the menu or a photo changes.
+let pageCache = null
+const changed = () => { pageCache = null }
 
 // ---------- public ----------
 app.get('/api/menu', (req, res) => {
-  const rows = db.prepare('SELECT * FROM menu_items WHERE available = 1 ORDER BY category, sort, id').all()
-  res.set('Cache-Control', 'no-store').json({ items: rows.map(menuRow) })
+  res.set('Cache-Control', 'no-store').json({ items: siteData().menu })
+})
+app.get('/api/site', (req, res) => {
+  res.set('Cache-Control', 'no-store').json(siteData())
 })
 
 app.post('/api/orders', limiter(10, 10 * 60_000), (req, res) => {
@@ -186,6 +211,7 @@ app.post('/api/admin/menu', requireAdmin, (req, res) => {
   const { lastInsertRowid } = db
     .prepare('INSERT INTO menu_items (category, name, note, price, available, sort) VALUES (?, ?, ?, ?, ?, ?)')
     .run(out.category, out.name, out.note, out.price, out.available ?? 1, sort)
+  changed()
   res.status(201).json(menuRow(db.prepare('SELECT * FROM menu_items WHERE id = ?').get(lastInsertRowid)))
 })
 app.patch('/api/admin/menu/:id', requireAdmin, (req, res) => {
@@ -198,12 +224,78 @@ app.patch('/api/admin/menu/:id', requireAdmin, (req, res) => {
     db.prepare(`UPDATE menu_items SET ${cols.map((c) => `${c} = ?`).join(', ')} WHERE id = ?`)
       .run(...cols.map((c) => out[c]), id)
   }
+  changed()
   res.json(menuRow(db.prepare('SELECT * FROM menu_items WHERE id = ?').get(id)))
 })
-app.delete('/api/admin/menu/:id', requireAdmin, (req, res) => {
-  const r = db.prepare('DELETE FROM menu_items WHERE id = ?').run(int(req.params.id))
-  if (!r.changes) return fail(res, 404, 'Menu tidak ditemukan.')
+app.delete('/api/admin/menu/:id', requireAdmin, async (req, res) => {
+  const id = int(req.params.id)
+  const row = db.prepare('SELECT image FROM menu_items WHERE id = ?').get(id)
+  if (!row) return fail(res, 404, 'Menu tidak ditemukan.')
+  db.prepare('DELETE FROM menu_items WHERE id = ?').run(id)
+  changed()
+  await removeUpload(parse(row.image))
   res.json({ ok: true })
+})
+
+// ---------- admin: photos ----------
+// The browser sends the photo itself as the request body (admin shrinks it first).
+const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif']
+const rawImage = express.raw({ type: IMAGE_TYPES, limit: '15mb' })
+async function readUpload(req, res, kind) {
+  if (!Buffer.isBuffer(req.body) || !req.body.length) {
+    fail(res, 400, 'Pilih foto JPG, PNG atau WebP.')
+    return null
+  }
+  try {
+    return await makeVariants(req.body, kind)
+  } catch {
+    fail(res, 400, 'File ini tidak bisa dibaca sebagai foto. Coba foto JPG atau PNG.')
+    return null
+  }
+}
+
+app.put('/api/admin/menu/:id/image', requireAdmin, rawImage, async (req, res) => {
+  const id = int(req.params.id)
+  const row = db.prepare('SELECT image FROM menu_items WHERE id = ?').get(id)
+  if (!row) return fail(res, 404, 'Menu tidak ditemukan.')
+  const img = await readUpload(req, res, 'menu')
+  if (!img) return
+  db.prepare('UPDATE menu_items SET image = ? WHERE id = ?').run(JSON.stringify(img), id)
+  changed()
+  await removeUpload(parse(row.image))
+  res.json(menuRow(db.prepare('SELECT * FROM menu_items WHERE id = ?').get(id)))
+})
+app.delete('/api/admin/menu/:id/image', requireAdmin, async (req, res) => {
+  const id = int(req.params.id)
+  const row = db.prepare('SELECT image FROM menu_items WHERE id = ?').get(id)
+  if (!row) return fail(res, 404, 'Menu tidak ditemukan.')
+  db.prepare("UPDATE menu_items SET image = '' WHERE id = ?").run(id)
+  changed()
+  await removeUpload(parse(row.image))
+  res.json(menuRow(db.prepare('SELECT * FROM menu_items WHERE id = ?').get(id)))
+})
+
+app.get('/api/admin/site', requireAdmin, (req, res) => res.json({ images: siteImages() }))
+app.put('/api/admin/site/:slot/image', requireAdmin, rawImage, async (req, res) => {
+  const slot = req.params.slot
+  if (!SITE_SLOTS[slot]) return fail(res, 404, 'Bagian foto tidak dikenal.')
+  const old = siteImage(slot)
+  const img = await readUpload(req, res, SITE_SLOTS[slot])
+  if (!img) return
+  db.prepare('INSERT INTO site_images (slot, data) VALUES (?, ?) ON CONFLICT(slot) DO UPDATE SET data = excluded.data')
+    .run(slot, JSON.stringify(img))
+  changed()
+  await removeUpload(old)
+  res.json({ images: siteImages() })
+})
+app.delete('/api/admin/site/:slot/image', requireAdmin, async (req, res) => {
+  const slot = req.params.slot
+  if (!SITE_SLOTS[slot]) return fail(res, 404, 'Bagian foto tidak dikenal.')
+  const old = siteImage(slot)
+  db.prepare('DELETE FROM site_images WHERE slot = ?').run(slot)
+  changed()
+  await removeUpload(old)
+  res.json({ images: siteImages() })
 })
 
 // ---------- admin: orders ----------
@@ -244,13 +336,30 @@ app.patch('/api/admin/orders/:id', requireAdmin, (req, res) => {
 app.use('/api', (req, res) => fail(res, 404, 'Tidak ditemukan.'))
 app.use((err, req, res, next) => {
   if (err?.type === 'entity.parse.failed') return fail(res, 400, 'Data tidak terbaca.')
+  if (err?.type === 'entity.too.large') return fail(res, 413, 'Foto terlalu besar (maksimal 15 MB).')
   console.error(err)
   fail(res, 500, 'Terjadi kesalahan di server.')
 })
 
 // ---------- the built website ----------
+// Uploaded photos: every upload gets a new file name, so they can be cached for good.
+app.use('/uploads', express.static(UPLOAD_DIR, { immutable: true, maxAge: '365d', index: false }))
+
 if (PROD || existsSync('dist/index.html')) {
   const dist = resolve('dist')
+  const renderPage = await loadRenderer()
+  if (!renderPage) console.warn('! dist-ssr/ tidak ada: halaman memakai versi build, perubahan admin tampil setelah build ulang.')
+  const home = (req, res, next) => {
+    if (!renderPage) return next()
+    try {
+      pageCache ??= renderPage(siteData())
+    } catch (e) {
+      console.error('render gagal, memakai versi build:', e)
+      return next()
+    }
+    res.set('Cache-Control', 'no-cache').type('html').send(pageCache)
+  }
+  app.get(['/', '/index.html'], home)
   app.use(express.static(dist, { index: 'index.html', extensions: ['html'] }))
   app.get('/admin', (req, res) => res.sendFile(resolve(dist, 'admin.html')))
 }

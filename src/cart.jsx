@@ -4,11 +4,10 @@ import { menuItems as seedMenu } from './data.js'
 const CartContext = createContext(null)
 const KEY = 'marwan-cart-v1'
 
-export function CartProvider({ children }) {
-  // The menu starts as the build-time list (so the prerendered page and the first render match),
-  // then the live menu from the database replaces it.
-  const [menu, setMenu] = useState(seedMenu)
-  const [menuLive, setMenuLive] = useState(false)
+// liveMenu: the menu from the database (App passes it in); until it is there, the build-time list.
+export function CartProvider({ liveMenu, children }) {
+  const menu = liveMenu || seedMenu
+  const menuLive = !!liveMenu
   const [lines, setLines] = useState({}) // id -> qty
   const [open, setOpen] = useState(false)
   const [announce, setAnnounce] = useState('')
@@ -18,10 +17,6 @@ export function CartProvider({ children }) {
       const saved = JSON.parse(localStorage.getItem(KEY) || '{}')
       if (saved && typeof saved === 'object') setLines(saved)
     } catch { /* a broken saved cart is dropped */ }
-    fetch('/api/menu')
-      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-      .then((d) => { setMenu(d.items); setMenuLive(true) })
-      .catch(() => { /* the API is down: the build-time menu stays, checkout says so */ })
   }, [])
 
   useEffect(() => {

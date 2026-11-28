@@ -1,5 +1,6 @@
 import { brand, photos, menuGroups, pricesAssumed, rupiah, chapters, orderHref, orderLabel } from '../data.js'
 import { useCart } from '../cart.jsx'
+import { useSiteImage } from '../site.jsx'
 import Arrow from './Arrow.jsx'
 import Hours from './Hours.jsx'
 
@@ -9,7 +10,12 @@ const mapHref = brand.street
   : null
 
 export function Hero() {
-  const p = photos.hero
+  const p = useSiteImage('hero', photos.hero, `Hidangan di ${brand.name}`)
+  const { menu } = useCart()
+  // the lead quotes today's prices of the two plates the warung is known for, when they are on the menu
+  const quote = [[1, 'Gado-gado'], [4, 'soto betawi']]
+    .map(([id, label]) => [label, menu.find((m) => m.id === id)])
+    .filter(([, m]) => m)
   return (
     <section className="hero hero--place" data-enter aria-labelledby="hero-h">
       <img
@@ -31,8 +37,12 @@ export function Hero() {
             <span data-assumed={brand.areaAssumed ? '' : undefined}>{brand.area}</span>
           </h1>
           <p className="hero__lead">
-            Gado-gado <span data-assumed>Rp18.500</span>, soto betawi <span data-assumed>Rp31.500</span>.
-            Pesan di sini, ambil di warung atau diantar.
+            {quote.map(([label, m], i) => (
+              <span key={m.id}>
+                {i ? ', ' : ''}{label} <span data-assumed={pricesAssumed ? '' : undefined}>{rupiah(m.price)}</span>
+              </span>
+            ))}
+            {quote.length ? '. ' : ''}Pesan di sini, ambil di warung atau diantar.
           </p>
           <div className="btn-row">
             <a className="btn btn--primary" href={orderHref}>{orderLabel}<Arrow /></a>
@@ -44,7 +54,7 @@ export function Hero() {
 }
 
 export function Visit() {
-  const p = photos.owner
+  const p = useSiteImage('owner', photos.owner, photos.owner.alt)
   return (
     <section className="section" id="visit" data-place="visit" aria-labelledby="visit-h">
       <div className="wrap">
@@ -74,7 +84,7 @@ export function Visit() {
           <figure className="pl-photo span-6 start-7" style={{ '--pl-r': 4 / 3 }}>
             <img loading="lazy" decoding="async"
               src={p.src}
-              srcSet={`${p.small} 800w, ${p.src} 1400w`}
+              srcSet={p.srcSet}
               sizes="(max-width: 1023px) 100vw, 588px"
               alt={p.alt}
               width={p.width}
@@ -92,63 +102,81 @@ export function Visit() {
   )
 }
 
-function Rows({ group }) {
-  const { menu, lines, add, setQty } = useCart()
-  const rows = menu.filter((m) => m.category === group.key)
+// One dish: its photo, name, note, price and the add button (the quantity once it is in the cart).
+function Dish({ item: r, wide }) {
+  const { lines, add, setQty } = useCart()
+  const qty = lines[r.id] || 0
+  const img = r.image
   return (
-    <div className="menu-group span-3">
-      <p className="t-label">{group.label}</p>
-      <ul className="rows rows--order">
-        {rows.map((r) => {
-          const qty = lines[r.id] || 0
-          return (
-            <li key={r.id}>
-              <span className="rows__name">{r.name}</span>
-              <span className="rows__value" data-assumed={pricesAssumed ? '' : undefined}>{rupiah(r.price)}</span>
-              <small className="rows__note">{r.note}</small>
-              <span className="rows__add">
-                {qty ? (
-                  <span className="qty" role="group" aria-label={`Jumlah ${r.name}`}>
-                    <button type="button" className="qty__btn" onClick={() => setQty(r.id, qty - 1)} aria-label={`Kurangi ${r.name}`}>−</button>
-                    <span className="qty__n">{qty}</span>
-                    <button type="button" className="qty__btn" onClick={() => setQty(r.id, qty + 1)} aria-label={`Tambah ${r.name}`}>+</button>
-                  </span>
-                ) : (
-                  <button type="button" className="btn btn--secondary btn--add" onClick={() => add(r)} aria-label={`Tambah ${r.name}`}>Tambah</button>
-                )}
-              </span>
-            </li>
-          )
-        })}
-      </ul>
-    </div>
+    <li className="dish">
+      <div className="dish__pic">
+        {img ? (
+          <img loading="lazy" decoding="async" src={img.src} srcSet={img.srcSet}
+            sizes={`(max-width: 639px) ${wide ? '100vw' : '96px'}, (max-width: 1023px) 30vw, 280px`}
+            alt={r.name} width={img.width} height={img.height}
+            data-source={img.src.startsWith('/uploads/') ? 'client' : 'stand-in'} data-subject={r.name.toLowerCase()} />
+        ) : (
+          <span className="dish__initial" aria-hidden="true">{r.name.slice(0, 1)}</span>
+        )}
+      </div>
+      <div className="dish__text">
+        <p className="dish__name">{r.name}</p>
+        {r.note ? <p className="dish__note">{r.note}</p> : null}
+      </div>
+      <div className="dish__foot">
+        <span className="dish__price" data-assumed={pricesAssumed ? '' : undefined}>{rupiah(r.price)}</span>
+        {qty ? (
+          <span className="qty" role="group" aria-label={`Jumlah ${r.name}`}>
+            <button type="button" className="qty__btn" onClick={() => setQty(r.id, qty - 1)} aria-label={`Kurangi ${r.name}`}>−</button>
+            <span className="qty__n">{qty}</span>
+            <button type="button" className="qty__btn" onClick={() => setQty(r.id, qty + 1)} aria-label={`Tambah ${r.name}`}>+</button>
+          </span>
+        ) : (
+          <button type="button" className="btn btn--secondary btn--add" onClick={() => add(r)} aria-label={`Tambah ${r.name}`}>Tambah</button>
+        )}
+      </div>
+    </li>
   )
 }
 
 export function Menu() {
-  const t = photos.menuTall
-  const sm = photos.menuSmall
+  const { menu } = useCart()
   return (
     <section className="section ground-surface" id="menu" aria-labelledby="menu-h">
       <div className="wrap">
-        <div className="section-head head-row">
+        <div className="section-head head-row head-row--menu">
           <h2 id="menu-h">Menu dan harga</h2>
-          <p>Semua piring bisa dipesan tanpa cabai. <a className="link" href="#piring">Lihat piringnya<Arrow /></a></p>
+          <p>Semua piring bisa dipesan tanpa cabai.<br /><a className="link" href="#piring">Lihat piringnya<Arrow /></a></p>
         </div>
         <Announcer />
-        <div className="grid grid--top menu-grid">
-          {menuGroups.map((g) => <Rows key={g.key} group={g} />)}
-          <div className="menu-photos span-6 start-7">
-            <a className="menu-photo menu-photo--tall" href="#piring" aria-label="Lihat piring kami">
-              <img loading="lazy" decoding="async" src={t.src} srcSet={t.srcSet} sizes="(max-width: 639px) 700px, 960px" alt={t.alt} width={t.width} height={t.height} style={{ objectPosition: t.pos }} data-source={t.source} data-subject={t.subject} />
-            </a>
-            <a className="menu-photo menu-photo--small" href="#piring" aria-label="Lihat piring kami">
-              <img loading="lazy" decoding="async" src={sm.src} srcSet={sm.srcSet} sizes="(max-width: 639px) 100vw, 500px" alt={sm.alt} width={sm.width} height={sm.height} style={{ objectPosition: sm.pos }} data-source={sm.source} data-subject={sm.subject} />
-            </a>
-          </div>
-        </div>
+        {menuGroups.map((g) => {
+          const items = menu.filter((m) => m.category === g.key)
+          if (!items.length) return null
+          return (
+            <div className={`menu-group menu-group--${g.key}`} key={g.key}>
+              <p className="t-label">{g.label}</p>
+              <ul className="dishes">
+                {items.map((r, i) => <Dish key={r.id} item={r} wide={g.key === 'main' && i === 0} />)}
+              </ul>
+            </div>
+          )
+        })}
       </div>
     </section>
+  )
+}
+
+const CHAPTER_SLOTS = ['chapter-1', 'chapter-2', 'chapter-3']
+function Chapter({ c, slot }) {
+  const p = useSiteImage(slot, c, `${c.title} dari dapur Marwan`)
+  return (
+    <li className="mo-ph__ch">
+      <figure className="mo-ph__pic">
+        <img loading="lazy" decoding="async" src={p.src} srcSet={p.srcSet} sizes={`(max-width: 639px) ${p.width / p.height > 1.4 ? 850 : 800}px, 100vw`} alt={p.alt} width={p.width} height={p.height} data-source={p.source || 'stand-in'} data-subject={c.title.toLowerCase()} />
+      </figure>
+      <h3>{c.title}</h3>
+      <p>{c.text}</p>
+    </li>
   )
 }
 
@@ -161,15 +189,7 @@ export function Chapters() {
           <p>Dari gado-gado sampai soto betawi, semuanya dimasak di warung setiap hari.</p>
         </div>
         <ol className="mo-ph__list">
-          {chapters.map((c) => (
-            <li className="mo-ph__ch" key={c.title}>
-              <figure className="mo-ph__pic">
-                <img loading="lazy" decoding="async" src={c.src} srcSet={c.srcSet} sizes={`(max-width: 639px) ${c.width / c.height > 1.4 ? 850 : 800}px, 100vw`} alt={c.alt} width={c.width} height={c.height} data-source="stand-in" data-subject={c.title.toLowerCase()} />
-              </figure>
-              <h3>{c.title}</h3>
-              <p>{c.text}</p>
-            </li>
-          ))}
+          {chapters.map((c, i) => <Chapter key={c.title} c={c} slot={CHAPTER_SLOTS[i]} />)}
         </ol>
       </div>
     </section>

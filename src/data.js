@@ -33,24 +33,31 @@ export const menuGroups = [
   { key: 'main', label: 'Piring utama' },
   { key: 'extra', label: 'Tambahan dan minuman' },
 ]
+// Foto awal tiap menu (foto pengganti dari Wikimedia Commons). Foto asli diunggah lewat /admin.
+export const menuPhoto = (slug) => ({
+  src: `/assets/img/menu/${slug}-640.webp`,
+  srcSet: `/assets/img/menu/${slug}-400.webp 400w, /assets/img/menu/${slug}-640.webp 640w`,
+  width: 640,
+  height: 480,
+})
 export const menuItems = [
-  { id: 1, category: 'main', name: 'Gado-gado', note: 'Sayur, tahu, tempe, telur', price: 18500 },
-  { id: 2, category: 'main', name: 'Ketoprak', note: 'Ketupat, bihun, tauge', price: 17500 },
-  { id: 3, category: 'main', name: 'Ketupat sayur', note: 'Labu siam, santan, telur', price: 16500 },
-  { id: 4, category: 'main', name: 'Soto betawi daging', note: 'Santan dan susu, nasi', price: 31500 },
-  { id: 5, category: 'main', name: 'Soto betawi campur', note: 'Daging dan babat, nasi', price: 34500 },
-  { id: 6, category: 'extra', name: 'Telur rebus', note: 'Satu butir', price: 4500 },
-  { id: 7, category: 'extra', name: 'Emping', note: 'Satu porsi kecil', price: 3500 },
-  { id: 8, category: 'extra', name: 'Kerupuk', note: 'Putih atau udang', price: 2500 },
-  { id: 9, category: 'extra', name: 'Es teh manis', note: 'Atau teh tawar hangat', price: 5500 },
-  { id: 10, category: 'extra', name: 'Es jeruk', note: 'Jeruk peras', price: 8500 },
+  { id: 1, category: 'main', name: 'Gado-gado', note: 'Sayur, tahu, tempe, telur', price: 18500, image: menuPhoto('gado-gado') },
+  { id: 2, category: 'main', name: 'Ketoprak', note: 'Ketupat, bihun, tauge', price: 17500, image: menuPhoto('ketoprak') },
+  { id: 3, category: 'main', name: 'Ketupat sayur', note: 'Labu siam, santan, telur', price: 16500, image: menuPhoto('ketupat-sayur') },
+  { id: 4, category: 'main', name: 'Soto betawi daging', note: 'Santan dan susu, nasi', price: 31500, image: menuPhoto('soto-daging') },
+  { id: 5, category: 'main', name: 'Soto betawi campur', note: 'Daging dan babat, nasi', price: 34500, image: menuPhoto('soto-campur') },
+  { id: 6, category: 'extra', name: 'Telur rebus', note: 'Satu butir', price: 4500, image: menuPhoto('telur-rebus') },
+  { id: 7, category: 'extra', name: 'Emping', note: 'Satu porsi kecil', price: 3500, image: menuPhoto('emping') },
+  { id: 8, category: 'extra', name: 'Kerupuk', note: 'Putih atau udang', price: 2500, image: menuPhoto('kerupuk') },
+  { id: 9, category: 'extra', name: 'Es teh manis', note: 'Atau teh tawar hangat', price: 5500, image: menuPhoto('es-teh') },
+  { id: 10, category: 'extra', name: 'Es jeruk', note: 'Jeruk peras', price: 8500, image: menuPhoto('es-jeruk') },
 ]
 export const pricesAssumed = true
 
 export const rupiah = (n) => 'Rp' + Number(n || 0).toLocaleString('id-ID')
 
 // Foto: semua foto makanan masih foto pengganti dari Wikimedia Commons.
-// Ganti `src` dengan foto asli warung (taruh file di public/assets/img/).
+// Foto-foto ini bisa diganti tanpa menyentuh kode: /admin, tab Foto situs.
 const img = (id, w) => `/assets/img/photo-${id}${w ? `-${w}` : ''}.jpg`
 
 export const photos = {
@@ -64,33 +71,13 @@ export const photos = {
   },
   owner: {
     src: '/assets/img/owner.jpg',
-    small: '/assets/img/owner-800.jpg',
+    srcSet: '/assets/img/owner-800.jpg 800w, /assets/img/owner.jpg 1400w',
     alt: 'Pemilik Gado-gado & Ketupat Marwan',
     width: 1400,
     height: 802,
     pos: '40% 20%',
     source: 'client',
     subject: 'pemilik warung',
-  },
-  menuTall: {
-    src: img('f18593422', 960),
-    srcSet: `${img('f18593422', 500)} 500w, ${img('f18593422', 700)} 700w, ${img('f18593422', 960)} 960w`,
-    width: 960,
-    height: 646,
-    alt: 'Tangan mengulek bumbu kacang di atas piring',
-    pos: '52% 60%',
-    source: 'stand-in',
-    subject: 'bumbu kacang diulek',
-  },
-  menuSmall: {
-    src: img('f30341168', 960),
-    srcSet: `${img('f30341168', 500)} 500w, ${img('f30341168', 960)} 960w`,
-    width: 960,
-    height: 960,
-    alt: 'Tahu goreng dengan tauge dan wortel di atas daun pisang',
-    pos: '50% 50%',
-    source: 'stand-in',
-    subject: 'tahu dan tauge',
   },
 }
 

@@ -9,6 +9,7 @@ dijalankan PM2 (`gadogadomarwan.upygroup.com`) di port 3460 di belakang Nginx da
 
 ## File yang hanya ada di VPS (tidak di GitHub)
 - `.env`: `ADMIN_PASSWORD` (kata sandi /admin) dan `PORT=3460`
+- `data/uploads/`: foto yang diunggah lewat admin (menu dan Foto situs). Ikut dicadangkan bersama database.
 - `data/warung.db`: database menu dan pesanan. Cadangkan rutin, misalnya
   `sqlite3 data/warung.db ".backup data/backup-$(date +%F).db"`
 
@@ -23,3 +24,9 @@ cp deploy/nginx.conf /etc/nginx/conf.d/gadogadomarwan.upygroup.com.conf
 nginx -t && systemctl reload nginx
 certbot --nginx -d gadogadomarwan.upygroup.com
 ```
+
+## Foto
+- Foto menu dan foto halaman depan diganti di `/admin` (tab Menu dan tab Foto situs). Server membuat ukuran
+  WebP-nya sendiri dan halaman langsung berubah, tanpa build ulang.
+- nginx harus mengizinkan unggahan sampai 16 MB: `client_max_body_size 16m;` di
+  `/etc/nginx/conf.d/gadogadomarwan.upygroup.com.conf` (kedua blok server).

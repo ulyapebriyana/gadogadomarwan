@@ -1,5 +1,6 @@
 // SQLite database for the menu and the orders (node:sqlite, built into Node 22+).
 import { DatabaseSync } from 'node:sqlite'
+import { menuPhoto as startPhoto } from '../src/data.js'
 import { mkdirSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 
@@ -19,6 +20,7 @@ db.exec(`
     price      INTEGER NOT NULL CHECK (price >= 0),
     available  INTEGER NOT NULL DEFAULT 1,
     sort       INTEGER NOT NULL DEFAULT 0,
+    image      TEXT    NOT NULL DEFAULT '',
     created_at TEXT    NOT NULL DEFAULT (datetime('now'))
   );
 
@@ -49,24 +51,40 @@ db.exec(`
   );
 
   CREATE INDEX IF NOT EXISTS orders_status ON orders (status, created_at);
+
+  -- the page's own photos (hero, owner, the three plates) once the owner uploads a replacement
+  CREATE TABLE IF NOT EXISTS site_images (
+    slot TEXT PRIMARY KEY,
+    data TEXT NOT NULL
+  );
 `)
+
+// The starting photo of each starting dish (public/assets/img/menu, made by scripts/menu-images.mjs).
+const menuPhoto = (slug) => JSON.stringify(startPhoto(slug))
 
 // First run: the menu that was on the website.
 const SEED = [
-  ['main', 'Gado-gado', 'Sayur, tahu, tempe, telur', 18500],
-  ['main', 'Ketoprak', 'Ketupat, bihun, tauge', 17500],
-  ['main', 'Ketupat sayur', 'Labu siam, santan, telur', 16500],
-  ['main', 'Soto betawi daging', 'Santan dan susu, nasi', 31500],
-  ['main', 'Soto betawi campur', 'Daging dan babat, nasi', 34500],
-  ['extra', 'Telur rebus', 'Satu butir', 4500],
-  ['extra', 'Emping', 'Satu porsi kecil', 3500],
-  ['extra', 'Kerupuk', 'Putih atau udang', 2500],
-  ['extra', 'Es teh manis', 'Atau teh tawar hangat', 5500],
-  ['extra', 'Es jeruk', 'Jeruk peras', 8500],
+  ['main', 'Gado-gado', 'Sayur, tahu, tempe, telur', 18500, 'gado-gado'],
+  ['main', 'Ketoprak', 'Ketupat, bihun, tauge', 17500, 'ketoprak'],
+  ['main', 'Ketupat sayur', 'Labu siam, santan, telur', 16500, 'ketupat-sayur'],
+  ['main', 'Soto betawi daging', 'Santan dan susu, nasi', 31500, 'soto-daging'],
+  ['main', 'Soto betawi campur', 'Daging dan babat, nasi', 34500, 'soto-campur'],
+  ['extra', 'Telur rebus', 'Satu butir', 4500, 'telur-rebus'],
+  ['extra', 'Emping', 'Satu porsi kecil', 3500, 'emping'],
+  ['extra', 'Kerupuk', 'Putih atau udang', 2500, 'kerupuk'],
+  ['extra', 'Es teh manis', 'Atau teh tawar hangat', 5500, 'es-teh'],
+  ['extra', 'Es jeruk', 'Jeruk peras', 8500, 'es-jeruk'],
 ]
+// A database made before menu photos existed: add the column, and give the starting dishes their photo.
+const cols = db.prepare('PRAGMA table_info(menu_items)').all().map((c) => c.name)
+if (!cols.includes('image')) {
+  db.exec("ALTER TABLE menu_items ADD COLUMN image TEXT NOT NULL DEFAULT ''")
+  const set = db.prepare("UPDATE menu_items SET image = ? WHERE name = ? AND image = ''")
+  for (const [, name, , , slug] of SEED) set.run(menuPhoto(slug), name)
+}
 if (db.prepare('SELECT COUNT(*) AS n FROM menu_items').get().n === 0) {
-  const ins = db.prepare('INSERT INTO menu_items (category, name, note, price, sort) VALUES (?, ?, ?, ?, ?)')
-  SEED.forEach(([c, n, note, p], i) => ins.run(c, n, note, p, i))
+  const ins = db.prepare('INSERT INTO menu_items (category, name, note, price, sort, image) VALUES (?, ?, ?, ?, ?, ?)')
+  SEED.forEach(([c, n, note, p, slug], i) => ins.run(c, n, note, p, i, menuPhoto(slug)))
 }
 
 export function tx(fn) {

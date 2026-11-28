@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { api, ApiError, rupiah, when } from './api.js'
+import { api, ApiError, rupiah, when, uploadImage } from './api.js'
+import { photos, chapters } from '../data.js'
 
 export default function Admin() {
   const [state, setState] = useState('checking') // checking | out | in
@@ -67,6 +68,7 @@ function Dashboard({ onOut }) {
               Pesanan{fresh ? <span className="adm-badge">{fresh}</span> : null}
             </button>
             <button type="button" aria-pressed={tab === 'menu'} onClick={() => setTab('menu')}>Menu</button>
+            <button type="button" aria-pressed={tab === 'photos'} onClick={() => setTab('photos')}>Foto situs</button>
           </nav>
           <div className="adm-top__end">
             <a href="/" target="_blank" rel="noopener">Lihat website</a>
@@ -75,7 +77,9 @@ function Dashboard({ onOut }) {
         </div>
       </header>
       <main className="adm-wrap">
-        {tab === 'orders' ? <Orders onFresh={setFresh} on401={handle401} /> : <MenuEditor on401={handle401} />}
+        {tab === 'orders' ? <Orders onFresh={setFresh} on401={handle401} />
+          : tab === 'menu' ? <MenuEditor on401={handle401} />
+          : <SitePhotos on401={handle401} />}
       </main>
     </>
   )
@@ -234,6 +238,7 @@ function MenuEditor({ on401 }) {
     const item = await api('/menu', { method: 'POST', body })
     setItems((list) => [...list, item])
   }
+  const replace = (updated) => setItems((list) => list.map((x) => (x.id === updated.id ? updated : x)))
   async function remove(item) {
     if (!confirm(`Hapus "${item.name}" dari menu? Pesanan lama tetap tersimpan.`)) return
     try {
@@ -256,7 +261,7 @@ function MenuEditor({ on401 }) {
     <div className="adm-section">
       <div className="adm-head">
         <h1>Menu</h1>
-        <p className="adm-muted">Perubahan langsung tampil di website. Menu yang dimatikan disembunyikan dari pelanggan.</p>
+        <p className="adm-muted">Perubahan langsung tampil di website. Menu yang dimatikan disembunyikan dari pelanggan. Foto menu dipotong 4:3 otomatis.</p>
       </div>
       {error ? <p className="adm-error" role="alert">{error}</p> : null}
       {GROUPS.map(([key, label]) => {
@@ -267,7 +272,8 @@ function MenuEditor({ on401 }) {
             <ul className="adm-menu">
               {list.map((it, i) => (
                 <MenuRow key={it.id} item={it} first={i === 0} last={i === list.length - 1}
-                  onSave={(b) => save(it.id, b)} onRemove={() => remove(it)} onMove={(d) => move(key, it, d)} />
+                  onSave={(b) => save(it.id, b)} onRemove={() => remove(it)} onMove={(d) => move(key, it, d)}
+                  onImage={replace} on401={on401} />
               ))}
             </ul>
             <NewItem category={key} onCreate={create} />
@@ -278,7 +284,7 @@ function MenuEditor({ on401 }) {
   )
 }
 
-function MenuRow({ item, first, last, onSave, onRemove, onMove }) {
+function MenuRow({ item, first, last, onSave, onRemove, onMove, onImage, on401 }) {
   const [draft, setDraft] = useState(item)
   const [msg, setMsg] = useState('')
   const [errs, setErrs] = useState({})
@@ -299,7 +305,17 @@ function MenuRow({ item, first, last, onSave, onRemove, onMove }) {
     }
   }
   return (
-    <li className={`adm-item ${item.available ? '' : 'is-off'}`}>
+    <li className={`adm-item adm-item--pic ${item.available ? '' : 'is-off'}`}>
+      <PhotoPicker
+        image={item.image}
+        label={item.name}
+        ratio="4 / 3"
+        onUpload={(file) => uploadImage(`/menu/${item.id}/image`, file).then(onImage)}
+        onRemove={item.image ? () => api(`/menu/${item.id}/image`, { method: 'DELETE' }).then(onImage) : null}
+        removeLabel="Hapus foto"
+        on401={on401}
+      />
+      <div>
       <form onSubmit={submit} className="adm-item__form">
         <div className="adm-field adm-field--name">
           <label htmlFor={`n${item.id}`}>Nama</label>
@@ -324,6 +340,7 @@ function MenuRow({ item, first, last, onSave, onRemove, onMove }) {
         </div>
       </form>
       {msg ? <p className={msg === 'Tersimpan' ? 'adm-ok' : 'adm-error'} role="status">{msg}</p> : null}
+      </div>
     </li>
   )
 }
@@ -361,5 +378,89 @@ function NewItem({ category, onCreate }) {
       </div>
       {msg ? <p className="adm-error" role="status">{msg}</p> : null}
     </form>
+  )
+}
+
+/* ---------------- photos ---------------- */
+
+// A photo with its "Ganti foto" button (a file picker) and, when there is one, a remove button.
+function PhotoPicker({ image, fallback, label, ratio, onUpload, onRemove, removeLabel, on401 }) {
+  const [busy, setBusy] = useState('')
+  const [error, setError] = useState('')
+  const input = useRef(null)
+  const shown = image || fallback
+  async function run(kind, fn) {
+    setBusy(kind)
+    setError('')
+    try { await fn() } catch (err) { try { on401(err) } catch { setError(err.message) } } finally { setBusy('') }
+  }
+  function pick(e) {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (file) run('up', () => onUpload(file))
+  }
+  return (
+    <div className="adm-photo">
+      <div className="adm-photo__frame" style={{ aspectRatio: ratio }}>
+        {shown ? <img src={shown.src} srcSet={shown.srcSet} sizes="240px" alt={`Foto ${label}`} /> : <span className="adm-muted">Belum ada foto</span>}
+        {busy === 'up' ? <span className="adm-photo__busy">Mengunggah…</span> : null}
+      </div>
+      <div className="adm-photo__tools">
+        <input ref={input} type="file" accept="image/*" hidden onChange={pick} />
+        <button type="button" className="btn btn--secondary adm-btn-sm" disabled={!!busy} onClick={() => input.current?.click()}>
+          {shown ? 'Ganti foto' : 'Tambah foto'}
+        </button>
+        {onRemove ? (
+          <button type="button" className="adm-link" disabled={!!busy}
+            onClick={() => { if (confirm(`${removeLabel} untuk ${label}?`)) run('rm', onRemove) }}>{removeLabel}</button>
+        ) : null}
+      </div>
+      {error ? <p className="adm-error" role="alert">{error}</p> : null}
+    </div>
+  )
+}
+
+const SLOTS = [
+  { slot: 'hero', label: 'Foto utama', where: 'Foto besar paling atas di website.', builtIn: photos.hero, ratio: '16 / 9' },
+  { slot: 'owner', label: 'Foto warung', where: 'Di bagian "Datang ke warung".', builtIn: photos.owner, ratio: '4 / 3' },
+  ...chapters.map((c, i) => ({
+    slot: `chapter-${i + 1}`, label: c.title, where: `Bagian "Tiga piring dari dapur Marwan", foto ke-${i + 1}.`, builtIn: c, ratio: '4 / 3',
+  })),
+]
+
+function SitePhotos({ on401 }) {
+  const [images, setImages] = useState(null)
+  const [error, setError] = useState('')
+  useEffect(() => {
+    api('/site').then((d) => setImages(d.images)).catch((err) => { try { on401(err) } catch { setError(err.message) } })
+  }, [on401])
+  return (
+    <div className="adm-section">
+      <div className="adm-head">
+        <h1>Foto situs</h1>
+        <p className="adm-muted">Ganti foto di halaman depan. Foto langsung tampil di website; bentuk foto mengikuti foto aslinya.</p>
+      </div>
+      {error ? <p className="adm-error" role="alert">{error}</p> : null}
+      {images ? (
+        <ul className="adm-photos">
+          {SLOTS.map((s) => (
+            <li key={s.slot} className="adm-item">
+              <h2>{s.label}</h2>
+              <p className="adm-muted">{s.where}{images[s.slot] ? '' : ' Sekarang: foto awal.'}</p>
+              <PhotoPicker
+                image={images[s.slot]}
+                fallback={s.builtIn}
+                label={s.label}
+                ratio={s.ratio}
+                onUpload={(file) => uploadImage(`/site/${s.slot}/image`, file).then((d) => setImages(d.images))}
+                onRemove={images[s.slot] ? () => api(`/site/${s.slot}/image`, { method: 'DELETE' }).then((d) => setImages(d.images)) : null}
+                removeLabel="Kembalikan foto awal"
+                on401={on401}
+              />
+            </li>
+          ))}
+        </ul>
+      ) : <p className="adm-muted">Memuat…</p>}
+    </div>
   )
 }

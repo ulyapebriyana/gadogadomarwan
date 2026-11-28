@@ -1,44 +1,19 @@
-/* page CSS: only what the kit has no class for (the dealt compositions and the menu rows' notes) */
+/* page CSS: only what the kit has no class for (the head row, the menu's dishes, the cart) */
 
-.rows .rows__name small { display: block; font-weight: 400; color: var(--muted); font-size: var(--t-body, 16px); }
-.menu-group .t-label { margin-bottom: 12px; }
 .hours dd { white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 /* the head row: the h2 on the left line, its line and link from the split line */
 .head-row { max-width: none; width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; align-items: baseline; }
 .head-row > p { margin: 0; }
 
-/* offer: tall-small on the right half, tops level with the group labels */
-.menu-photos { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; align-items: start; }
-.menu-photo { display: block; overflow: hidden; }
-.menu-photo img { display: block; width: 100%; height: auto; object-fit: cover; transition: transform 600ms cubic-bezier(.2, .7, .2, 1); }
-.menu-photo:hover img, .menu-photo:focus-visible img { transform: scale(1.03); }
-.menu-photo--tall img { aspect-ratio: 4 / 5; }
-.menu-photo--small img { aspect-ratio: 1 / 1; }
-
 /* the name set wide in the close, inside the .wrap */
 .close__word { font-size: min(10.5vw, 148px); line-height: 1.15; overflow: visible; }
 
-@media (max-width: 1023px) {
-  .menu-grid > .menu-group { grid-column: span 6; }
-  .menu-grid > .menu-photos { grid-column: 1 / -1; }
-}
 @media (max-width: 639px) {
   .head-row { grid-template-columns: minmax(0, 1fr); row-gap: 8px; }
-  .menu-grid > * { grid-column: 1 / -1 !important; }
-  .menu-photos { grid-template-columns: minmax(0, 1fr); }
-  .menu-photo--small { display: none; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .menu-photo img { transition: none; }
 }
 
 /* ---------- ordering: the menu rows' add buttons, the cart button and the cart dialog ---------- */
-.rows--order > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; row-gap: 0; align-items: center; }
-.rows--order .rows__note { color: var(--muted); font-size: var(--t-body, 16px); line-height: 1.4; }
-.rows--order .rows__add { justify-self: end; }
-.rows--order .btn--add { min-height: 44px; padding-block: 0; }
-.btn--add { min-height: 44px; padding-inline: 18px; }
 
 .qty { display: inline-flex; align-items: center; border: 1px solid var(--line, #d8cdb9); background: var(--p-bg); }
 .qty__btn { width: 44px; height: 44px; border: 0; background: none; font: 500 20px/1 var(--font-text); color: var(--p-ink); cursor: pointer; }
@@ -85,8 +60,61 @@
   .cart { width: 100vw; }
 }
 @media (prefers-reduced-motion: reduce) { .cart[open] { animation: none; } }
-/* the phone menu: ten rows with their add buttons fit two screens when the rows sit closer */
-@media (max-width: 639px) {
-  .rows--order > li { padding-block: 6px; }
-  .menu-group + .menu-group { margin-top: -8px; }
+
+/* ---------- the menu: every dish with its photo ----------
+   main plates: cards, five across; extras and drinks: rows with a square photo, three across;
+   on phones every dish is a row, so the ten dishes stay within two screens */
+.menu-group { margin-top: 24px; }
+.menu-group .t-label { margin-bottom: 12px; }
+/* the link under the line, both on the split line */
+.head-row--menu .link { display: inline-flex; margin-top: 4px; }
+.dishes { list-style: none; margin: 0; padding: 0; display: grid; gap: 24px; }
+.menu-group--main .dishes { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.menu-group--extra .dishes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 24px; }
+.dish { margin: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.dish__pic { overflow: hidden; background: var(--p-bg); aspect-ratio: 3 / 2; }
+.dish__pic img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 600ms cubic-bezier(.2, .7, .2, 1); }
+.dish:hover .dish__pic img { transform: scale(1.03); }
+.dish__initial { display: grid; place-items: center; height: 100%; font: 400 44px/1 var(--font-display); color: var(--p-accent); }
+.dish__text { display: flex; flex-direction: column; gap: 2px; }
+.dish__name { font: 500 18px/1.3 var(--font-text); letter-spacing: 0; margin: 0; }
+.dish__note { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.4; }
+.dish__foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.dish__price { font-weight: 500; font-variant-numeric: tabular-nums; }
+.btn--add { min-height: 44px; padding-block: 0; padding-inline: 18px; }
+
+/* a row: square photo on the left, name over price and button */
+.menu-group--extra .dish {
+  display: grid; grid-template-columns: 88px minmax(0, 1fr); grid-template-areas: "pic text" "pic foot";
+  column-gap: 16px; row-gap: 4px; align-items: start; padding: 10px 0; border-top: 1px solid var(--line, #d8cdb9);
 }
+.menu-group--extra .dish__pic { grid-area: pic; aspect-ratio: 1 / 1; }
+.menu-group--extra .dish__text { grid-area: text; }
+.menu-group--extra .dish__foot { grid-area: foot; }
+
+/* wide screens: an extra's price and button stand at the row's end, so a row is as tall as its photo */
+@media (min-width: 1024px) {
+  .menu-group--extra .dish { grid-template-columns: 72px minmax(0, 1fr) auto; grid-template-areas: "pic text foot"; align-items: center; }
+  .menu-group--extra .dish__foot { flex-direction: column; align-items: flex-end; gap: 4px; margin: 0; }
+}
+@media (max-width: 1023px) {
+  .menu-group--main .dishes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .menu-group--extra .dishes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 639px) {
+  .menu-group { margin-top: 24px; }
+  .dishes, .menu-group--main .dishes, .menu-group--extra .dishes { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .menu-group--main .dish, .menu-group--extra .dish {
+    display: grid; grid-template-columns: 80px minmax(0, 1fr); grid-template-areas: "pic text" "pic foot";
+    column-gap: 14px; row-gap: 4px; align-items: start; padding: 10px 0; border-top: 1px solid var(--line, #d8cdb9);
+  }
+  .menu-group--main .dish__pic { grid-area: pic; aspect-ratio: 1 / 1; }
+  .menu-group--main .dish__text { grid-area: text; }
+  .menu-group--main .dish__foot { grid-area: foot; }
+  .menu-group--extra .dish__pic { aspect-ratio: 1 / 1; }
+  .dish__note { font-size: 15px; }
+  /* the first plate stays a card, wide, so the phone's menu opens on a photograph */
+  .menu-group--main .dish:first-child { display: flex; flex-direction: column; align-items: stretch; gap: 10px; padding: 0 0 12px; border-top: 0; }
+  .menu-group--main .dish:first-child .dish__pic { aspect-ratio: 16 / 9; }
+}
+@media (prefers-reduced-motion: reduce) { .dish__pic img { transition: none; } }
